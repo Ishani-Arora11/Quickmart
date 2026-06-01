@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickMart</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0A0E1A;--bg2:#111827;--bg3:#1a2236;--surface:#1e2d45;
+  --accent:#00E5A0;--accent2:#FF6B35;--accent3:#7C6BFF;
+  --text:#F0F4FF;--text2:#8899BB;--text3:#4a5878;
+  --border:#ffffff12;--border2:#ffffff22;
+  --red:#FF4757;--yellow:#FFD700;--green:#00E5A0;
+  --radius:12px;--radius2:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+input,select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:12px 16px;border-radius:var(--radius2);font-family:inherit;font-size:14px;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:var(--accent)}
+input::placeholder{color:var(--text3)}
+button{font-family:inherit;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--accent);color:#000;font-weight:700;padding:14px 28px;border-radius:var(--radius2);font-size:15px}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);color:var(--text);font-weight:600;padding:12px 24px;border-radius:var(--radius2);border:1px solid var(--border2)}
+.btn-secondary:hover{border-color:var(--accent)}
+.tag{background:var(--accent);color:#000;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-block}
+
+/* ── AUTH SCREEN ── */
+#auth{background:var(--bg);align-items:center;justify-content:center;padding:20px}
+.auth-wrap{width:100%;max-width:440px}
+.logo-big{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--accent);letter-spacing:-2px;margin-bottom:4px}
+.logo-sub{color:var(--text2);font-size:14px;margin-bottom:40px}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--radius);padding:4px;margin-bottom:28px;gap:4px}
+.auth-tab{flex:1;padding:10px;text-align:center;border-radius:var(--radius2);color:var(--text2);font-weight:600;font-size:14px;cursor:pointer;transition:all .2s}
+.auth-tab.active{background:var(--accent);color:#000}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-form label{font-size:13px;color:var(--text2);margin-bottom:4px;display:block;font-weight:600}
+.field{display:flex;flex-direction:column}
+.auth-form input{width:100%}
+.err{color:var(--red);font-size:12px;margin-top:4px;display:none}
+.divider{display:flex;align-items:center;gap:12px;margin:8px 0;color:var(--text3);font-size:13px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social-btn{background:var(--surface);color:var(--text);font-weight:600;padding:11px;border-radius:var(--radius2);border:1px solid var(--border2);font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px}
+.social-btn:hover{border-color:var(--accent);cursor:pointer}
+.strength-bar{height:4px;border-radius:2px;background:var(--bg3);margin-top:8px;overflow:hidden}
+.strength-fill{height:100%;border-radius:2px;transition:width .3s,background .3s}
+
+/* ── TOP NAV ── */
+.topnav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-1px}
+.nav-icons{display:flex;align-items:center;gap:16px}
+.nav-btn{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;position:relative;padding:4px}
+.nav-btn:hover{color:var(--accent)}
+.badge{position:absolute;top:-2px;right:-4px;background:var(--accent2);color:#fff;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border2);padding:6px 12px 6px 6px;border-radius:40px;cursor:pointer}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.user-chip span{font-size:13px;font-weight:600;color:var(--text)}
+
+/* ── BOTTOM NAV ── */
+.bottomnav{background:var(--bg2);border-top:1px solid var(--border);padding:8px 0 12px;display:flex;justify-content:space-around;position:sticky;bottom:0;z-index:100}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text3);font-size:10px;font-weight:600;cursor:pointer;padding:4px 16px;border-radius:var(--radius2);transition:all .2s}
+.bnav-btn svg{width:22px;height:22px}
+.bnav-btn.active{color:var(--accent)}
+.bnav-btn.active svg{stroke:var(--accent)}
+
+/* ── HOME SCREEN ── */
+#home{background:var(--bg)}
+.hero{padding:24px 20px 16px;background:linear-gradient(180deg,var(--bg3) 0%,transparent 100%)}
+.greeting{color:var(--text2);font-size:14px;margin-bottom:4px}
+.greeting b{color:var(--text);font-size:18px;font-weight:700}
+.deliver-tag{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#000;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-top:8px}
+.search-bar{padding:0 20px;margin:16px 0}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding-left:44px;background:var(--surface);border-color:var(--border)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3)}
+.search-results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);z-index:200;max-height:260px;overflow-y:auto;display:none}
+.search-results.show{display:block}
+.search-result-item{padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.search-result-item:hover{background:var(--surface)}
+.search-result-item:last-child{border-bottom:none}
+.sri-img{font-size:28px;width:40px;text-align:center}
+.sri-info p{font-size:14px;font-weight:600}
+.sri-info span{font-size:12px;color:var(--text2)}
+.sections-wrap{padding:0 20px;flex:1;overflow-y:auto;padding-bottom:80px}
+.section-title{font-size:16px;font-weight:700;margin:24px 0 14px;display:flex;justify-content:space-between;align-items:center}
+.section-title a{font-size:13px;color:var(--accent);cursor:pointer;font-weight:600}
+.cats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat-card{background:var(--surface);border-radius:var(--radius);padding:14px 8px;text-align:center;cursor:pointer;border:1px solid var(--border);transition:all .2s}
+.cat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.cat-card .icon{font-size:28px;margin-bottom:6px}
+.cat-card p{font-size:11px;font-weight:600;color:var(--text2)}
+.prods-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.prod-card{background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.prod-card:hover{border-color:var(--accent)}
+.prod-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:52px;background:var(--bg3)}
+.prod-info{padding:10px 12px}
+.prod-info .name{font-size:13px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-info .weight{font-size:11px;color:var(--text2);margin-bottom:8px}
+.prod-price-row{display:flex;align-items:center;justify-content:space-between}
+.prod-price{font-size:15px;font-weight:800;color:var(--accent)}
+.add-btn{background:var(--accent);color:#000;border:none;width:28px;height:28px;border-radius:6px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.add-btn:hover{transform:scale(1.1)}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-ctrl button{background:var(--accent);color:#000;width:26px;height:26px;border-radius:6px;font-size:16px;font-weight:800;border:none;cursor:pointer}
+.qty-ctrl span{font-size:14px;font-weight:700;min-width:16px;text-align:center}
+.offers-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.offers-scroll::-webkit-scrollbar{display:none}
+.offer-card{background:linear-gradient(135deg,#1a3a2a,#0e2820);border:1px solid #00E5A040;border-radius:var(--radius);padding:16px;min-width:220px;flex-shrink:0}
+.offer-card h4{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.offer-card p{font-size:12px;color:var(--text2)}
+.offer-card .code{background:var(--accent);color:#000;font-weight:800;font-size:12px;padding:3px 8px;border-radius:4px;margin-top:8px;display:inline-block}
+
+/* ── CART SCREEN ── */
+#cart-screen{background:var(--bg)}
+.cart-wrap{padding:16px 20px;flex:1;overflow-y:auto}
+.empty-cart{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 20px}
+.empty-cart .big-icon{font-size:80px}
+.empty-cart h3{font-size:20px;font-weight:700}
+.empty-cart p{color:var(--text2);font-size:14px;text-align:center}
+.cart-item{background:var(--surface);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;border:1px solid var(--border)}
+.cart-item-img{font-size:36px;width:52px;text-align:center}
+.cart-item-info{flex:1}
+.cart-item-info .name{font-size:14px;font-weight:700}
+.cart-item-info .weight{font-size:12px;color:var(--text2);margin-bottom:6px}
+.cart-item-price{font-size:15px;font-weight:800;color:var(--accent)}
+.cart-summary{background:var(--surface);border-radius:var(--radius);padding:16px;margin-top:8px;border:1px solid var(--border)}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
+.summary-row.total{border-top:1px solid var(--border);margin-top:8px;padding-top:14px;font-size:16px;font-weight:800}
+.summary-row.total .price{color:var(--accent)}
+.coupon-bar{display:flex;gap:8px;margin-top:12px}
+.coupon-bar input{flex:1;font-size:13px}
+.coupon-bar button{background:var(--accent3);color:#fff;font-weight:700;padding:10px 16px;border-radius:var(--radius2);font-size:13px}
+.checkout-btn{width:100%;margin-top:16px;font-size:16px;padding:16px}
+
+/* ── CHECKOUT SCREEN ── */
+#checkout{background:var(--bg);overflow-y:auto}
+.checkout-wrap{padding:16px 20px 100px}
+.section-card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)}
+.section-card h3{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-card h3 span{font-size:18px}
+.addr-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.addr-opt{padding:10px;border-radius:var(--radius2);border:1.5px solid var(--border2);cursor:pointer;transition:all .2s}
+.addr-opt.active{border-color:var(--accent);background:#00E5A010}
+.addr-opt p{font-size:12px;font-weight:700;margin-bottom:2px;color:var(--accent)}
+.addr-opt span{font-size:11px;color:var(--text2)}
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{padding:10px 6px;border-radius:var(--radius2);border:1px solid var(--border2);text-align:center;cursor:pointer;transition:all .2s;font-size:12px;font-weight:600;color:var(--text2)}
+.slot.active{border-color:var(--accent);color:var(--accent);background:#00E5A010}
+.slot.fast{border-color:#FFD700;color:#FFD700}
+.slot.fast.active{background:#FFD70010}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay-method{padding:14px 10px;border-radius:var(--radius2);border:1.5px solid var(--border2);cursor:pointer;text-align:center;transition:all .2s}
+.pay-method.active{border-color:var(--accent);background:#00E5A010}
+.pay-method .icon{font-size:24px;margin-bottom:6px}
+.pay-method p{font-size:12px;font-weight:700}
+.card-fields{margin-top:12px;display:flex;flex-direction:column;gap:10px;display:none}
+.card-fields.show{display:flex}
+.card-fields input{font-size:13px}
+.card-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.place-order-btn{width:100%;padding:18px;font-size:16px;position:fixed;bottom:0;left:0;border-radius:0}
+.order-items{display:flex;flex-direction:column;gap:6px}
+.order-item-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2)}
+
+/* ── TRACKING SCREEN ── */
+#tracking{background:var(--bg);overflow-y:auto}
+.tracking-wrap{padding:20px;padding-bottom:80px}
+.order-id-bar{background:var(--surface);border-radius:var(--radius);padding:14px 16px;margin-bottom:20px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.order-id-bar p{font-size:12px;color:var(--text2);margin-bottom:2px}
+.order-id-bar b{font-size:14px;font-weight:700}
+.eta-card{background:linear-gradient(135deg,#0a1f1a,#062012);border:1px solid var(--accent)40;border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:20px}
+.eta-card p{font-size:13px;color:var(--text2);margin-bottom:8px}
+.eta-card .mins{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;color:var(--accent);line-height:1}
+.eta-card span{font-size:16px;color:var(--text2)}
+.eta-card .desc{font-size:13px;color:var(--text2);margin-top:8px}
+.map-area{background:var(--bg3);border-radius:var(--radius);height:200px;margin-bottom:20px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.map-grid{position:absolute;inset:0;opacity:.2}
+.map-road-h{position:absolute;height:1px;background:var(--text3);width:100%}
+.map-road-v{position:absolute;width:1px;background:var(--text3);height:100%}
+.map-store{position:absolute;font-size:24px;left:20px;top:50%;transform:translateY(-50%)}
+.map-home{position:absolute;font-size:24px;right:20px;top:50%;transform:translateY(-50%)}
+.map-rider{position:absolute;font-size:22px;top:50%;transform:translateY(-50%);transition:left 2s ease-in-out}
+.dotted-line{position:absolute;top:50%;left:60px;right:60px;border-top:2px dashed var(--accent);opacity:.4}
+.status-steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;align-items:flex-start;gap:14px;padding:12px 0;position:relative}
+.step::before{content:'';position:absolute;left:14px;top:40px;bottom:-12px;width:2px;background:var(--border);z-index:0}
+.step:last-child::before{display:none}
+.step-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;position:relative;z-index:1;background:var(--bg)}
+.step-dot.done{background:var(--accent);border-color:var(--accent)}
+.step-dot.active{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent)30}
+.step::before.done{background:var(--accent)}
+.step-info p{font-size:14px;font-weight:700;margin-bottom:2px}
+.step-info span{font-size:12px;color:var(--text2)}
+.rider-info{background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;margin-top:16px}
+.rider-avatar{font-size:32px;width:52px;height:52px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.rider-info .name{font-size:14px;font-weight:700;margin-bottom:2px}
+.rider-info .sub{font-size:12px;color:var(--text2)}
+.call-btn{margin-left:auto;background:var(--accent);color:#000;border:none;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ── ORDERS SCREEN ── */
+#orders-screen{background:var(--bg);overflow-y:auto}
+.orders-wrap{padding:16px 20px;padding-bottom:80px}
+.order-card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.order-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.order-card-top .oid{font-size:13px;font-weight:700}
+.status-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.status-pill.delivered{background:#00E5A020;color:var(--accent)}
+.status-pill.active{background:#FFD70020;color:#FFD700}
+.status-pill.cancelled{background:#FF475720;color:var(--red)}
+.order-items-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.order-item-chip{background:var(--bg3);border-radius:4px;padding:4px 8px;font-size:11px;color:var(--text2)}
+.order-card-bottom{display:flex;justify-content:space-between;align-items:center}
+.order-card-bottom .total{font-size:14px;font-weight:800;color:var(--accent)}
+.reorder-btn{background:none;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:700;padding:6px 14px;border-radius:var(--radius2);cursor:pointer}
+.reorder-btn:hover{background:var(--accent);color:#000}
+.track-link{color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;
+  bottom:80px;
+  left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--accent);
+  color:#000;
+  font-weight:700;
+  padding:12px 24px;
+  border-radius:40px;
+  font-size:14px;
+  z-index:9999;
+  transition:transform .3s;
+  white-space:nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .3s, opacity .3s;
+}
+.toast.show{
+  transform:translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Spinner */
+.spinner{width:22px;height:22px;border:2px solid #00000030;border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* pulse for active step */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--accent)50}50%{box-shadow:0 0 0 8px transparent}}
+.step-dot.active{animation:pulse 2s ease infinite}
+</style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ── -->
+<div class="screen active" id="auth">
+<div class="auth-wrap">
+  <div class="logo-big">⚡ QuickMart</div>
+  <p class="logo-sub">Groceries delivered in minutes</p>
+  <div class="auth-tabs">
+    <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+    <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
+  </div>
+  <!-- LOGIN FORM -->
+  <div id="login-form">
+    <div class="auth-form">
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="login-email" placeholder="you@email.com">
+        <p class="err" id="err-login-email">Please enter a valid email</p>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password">
+        <p class="err" id="err-login-pass">Password must be at least 6 characters</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);cursor:pointer">
+          <input type="checkbox" style="width:auto;border:none;background:none"> Remember me
+        </label>
+        <span style="font-size:13px;color:var(--accent);cursor:pointer">Forgot password?</span>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()" style="width:100%;margin-top:4px">Sign In</button>
+    </div>
+    <div class="divider" style="margin-top:20px">or continue with</div>
+    <div class="social-btns">
+      <button class="social-btn" onclick="socialLogin()">🌐 Google</button>
+      <button class="social-btn" onclick="socialLogin()">🍎 Apple</button>
+    </div>
+    <p style="text-align:center;font-size:13px;color:var(--text2);margin-top:20px">
+      Demo: <span style="color:var(--accent);cursor:pointer" onclick="demoLogin()">tap here to auto-fill</span>
+    </p>
+  </div>
+  <!-- SIGNUP FORM -->
+  <div id="signup-form" style="display:none">
+    <div class="auth-form">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="su-name" placeholder="Arjun Sharma">
+        <p class="err" id="err-su-name">Please enter your name</p>
+      </div>
+      <div class="field">
+        <label>Phone number</label>
+        <input type="tel" id="su-phone" placeholder="+91 9876543210">
+        <p class="err" id="err-su-phone">Enter valid 10-digit number</p>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="su-email" placeholder="you@email.com">
+        <p class="err" id="err-su-email">Please enter a valid email</p>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="su-pass" placeholder="Create password" oninput="checkStrength(this.value)">
+        <div class="strength-bar"><div class="strength-fill" id="strength-fill" style="width:0%;background:var(--red)"></div></div>
+        <p id="strength-label" style="font-size:11px;color:var(--text3);margin-top:4px"></p>
+        <p class="err" id="err-su-pass">Min 8 chars, 1 number, 1 uppercase</p>
+      </div>
+      <div class="field">
+        <label>Confirm password</label>
+        <input type="password" id="su-pass2" placeholder="Repeat password">
+        <p class="err" id="err-su-pass2">Passwords don't match</p>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);cursor:pointer;line-height:1.5">
+        <input type="checkbox" id="su-terms" style="width:auto;background:none;border:none;margin-top:2px">
+        I agree to QuickMart's Terms of Service and Privacy Policy
+      </label>
+      <p class="err" id="err-su-terms">Please accept terms</p>
+      <button class="btn-primary" onclick="handleSignup()" style="width:100%;margin-top:4px">Create Account</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── HOME SCREEN ── -->
+<div class="screen" id="home">
+  <div class="topnav">
+    <div class="logo">⚡ QuickMart</div>
+    <div style="flex:1;margin:0 16px;position:relative">
+      <div class="search-wrap" style="max-width:320px;margin:0 auto">
+        <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="Search products…" oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)" style="padding:10px 10px 10px 40px;width:100%">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <div class="nav-icons">
+      <div class="user-chip" onclick="showOrders()">
+        <div class="avatar" id="user-avatar">A</div>
+        <span id="user-name-chip">Arjun</span>
+      </div>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto">
+    <div class="hero">
+      <p class="greeting">Good morning, <b id="greeting-name">Arjun</b> 👋</p>
+      <p style="color:var(--text2);font-size:14px;margin-top:4px">What would you like to order?</p>
+      <div class="deliver-tag">⚡ Express Delivery · Meerut, UP</div>
+    </div>
+    <div class="search-bar" style="position:relative">
+    </div>
+    <div class="sections-wrap">
+      <div class="offers-scroll">
+        <div class="offer-card">
+          <h4>🎉 First Order Free</h4>
+          <p>Get delivery free on your first order!</p>
+          <div class="code">FIRST50</div>
+        </div>
+        <div class="offer-card" style="background:linear-gradient(135deg,#1a1830,#0e0c20);border-color:#7C6BFF40">
+          <h4 style="color:var(--accent3)">💜 Weekend Offer</h4>
+          <p>20% off on Fresh Vegetables</p>
+          <div class="code" style="background:var(--accent3)">VEGGIE20</div>
+        </div>
+        <div class="offer-card" style="background:linear-gradient(135deg,#2a1a0a,#1a0e04);border-color:#FF6B3540">
+          <h4 style="color:var(--accent2)">🔥 Flash Sale</h4>
+          <p>Buy 2 snacks, get 1 free all day</p>
+          <div class="code" style="background:var(--accent2)">SNACK3</div>
+        </div>
+      </div>
+      <p class="section-title">Shop by Category</p>
+      <div class="cats-grid" id="cats-grid"></div>
+      <p class="section-title">
+        <span>Popular Products</span>
+        <a>View all →</a>
+      </p>
+      <div class="prods-grid" id="prods-grid"></div>
+    </div>
+  </div>
+  <div class="bottomnav">
+    <button class="bnav-btn active" id="bnav-home" onclick="gotoHome()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      Home
+    </button>
+    <button class="bnav-btn" id="bnav-cart" onclick="gotoCart()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart
+      <span class="badge" id="cart-badge" style="position:static;width:16px;height:16px;font-size:9px;display:none">0</span>
+    </button>
+    <button class="bnav-btn" id="bnav-orders" onclick="showOrders()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+      Orders
+    </button>
+  </div>
+</div>
+
+<!-- ── CART SCREEN ── -->
+<div class="screen" id="cart-screen">
+  <div class="topnav">
+    <button onclick="gotoHome()" style="background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer">←</button>
+    <div class="logo" style="font-size:18px">My Cart</div>
+    <div style="width:40px"></div>
+  </div>
+  <div style="flex:1;overflow-y:auto">
+    <div id="cart-content"></div>
+  </div>
+</div>
+
+<!-- ── CHECKOUT SCREEN ── -->
+<div class="screen" id="checkout">
+  <div class="topnav">
+    <button onclick="gotoCart()" style="background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer">←</button>
+    <div class="logo" style="font-size:18px">Checkout</div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="checkout-wrap">
+    <div class="section-card">
+      <h3><span>📍</span> Delivery Address</h3>
+      <div class="addr-opts">
+        <div class="addr-opt active" onclick="selectAddr(this)">
+          <p>🏠 Home</p>
+          <span>A-12, Civil Lines, Meerut, UP 250001</span>
+        </div>
+        <div class="addr-opt" onclick="selectAddr(this)">
+          <p>🏢 Work</p>
+          <span>B-47, Sector 14, Ghaziabad, UP</span>
+        </div>
+      </div>
+      <input type="text" placeholder="+ Add new address" style="width:100%;font-size:13px">
+    </div>
+    <div class="section-card">
+      <h3><span>⚡</span> Delivery Slot</h3>
+      <div class="slot-grid">
+        <div class="slot fast active" onclick="selectSlot(this)">Now<br><b>10–15 min</b></div>
+        <div class="slot" onclick="selectSlot(this)">Today<br><b>2 – 4 PM</b></div>
+        <div class="slot" onclick="selectSlot(this)">Today<br><b>6 – 8 PM</b></div>
+        <div class="slot" onclick="selectSlot(this)">Tomorrow<br><b>8 – 10 AM</b></div>
+        <div class="slot" onclick="selectSlot(this)">Tomorrow<br><b>12 – 2 PM</b></div>
+        <div class="slot" onclick="selectSlot(this)">Tomorrow<br><b>4 – 6 PM</b></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <h3><span>💳</span> Payment Method</h3>
+      <div class="payment-methods">
+        <div class="pay-method active" onclick="selectPay(this,'card')" data-type="card">
+          <div class="icon">💳</div>
+          <p>Credit/Debit Card</p>
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'upi')" data-type="upi">
+          <div class="icon">📱</div>
+          <p>UPI</p>
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'wallet')" data-type="wallet">
+          <div class="icon">👛</div>
+          <p>Wallet</p>
+        </div>
+        <div class="pay-method" onclick="selectPay(this,'cod')" data-type="cod">
+          <div class="icon">💵</div>
+          <p>Cash on Delivery</p>
+        </div>
+      </div>
+      <div class="card-fields show" id="card-fields">
+        <input type="text" id="card-num" placeholder="Card Number (1234 5678 9012 3456)" maxlength="19" oninput="formatCard(this)">
+        <input type="text" placeholder="Cardholder Name">
+        <div class="card-row">
+          <input type="text" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)">
+          <input type="text" placeholder="CVV" maxlength="3" type="password">
+        </div>
+      </div>
+      <div id="upi-field" style="margin-top:12px;display:none">
+        <input type="text" placeholder="Enter UPI ID (e.g. name@upi)" style="width:100%">
+      </div>
+    </div>
+    <div class="section-card" id="checkout-summary">
+      <h3><span>🧾</span> Order Summary</h3>
+      <div class="order-items" id="checkout-items-list"></div>
+      <div style="margin-top:12px">
+        <div class="summary-row"><span>Subtotal</span><span id="co-sub">₹0</span></div>
+        <div class="summary-row"><span>Delivery fee</span><span style="color:var(--accent)">FREE</span></div>
+        <div class="summary-row"><span>Discount</span><span id="co-disc" style="color:var(--accent)">-₹0</span></div>
+        <div class="summary-row total"><span>Total</span><span class="price" id="co-total">₹0</span></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn-primary place-order-btn" onclick="placeOrder()">Place Order</button>
+</div>
+
+<!-- ── TRACKING SCREEN ── -->
+<div class="screen" id="tracking">
+  <div class="topnav">
+    <button onclick="showOrders()" style="background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer">←</button>
+    <div class="logo" style="font-size:18px">Track Order</div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="tracking-wrap">
+    <div class="order-id-bar">
+      <div><p>Order ID</p><b id="track-oid">#QM2024001</b></div>
+      <div style="text-align:right"><p>Placed</p><b id="track-time">Just now</b></div>
+    </div>
+    <div class="eta-card">
+      <p>Estimated Arrival</p>
+      <div class="mins" id="eta-mins">12</div>
+      <span>minutes</span>
+      <p class="desc" id="eta-desc">Your order is being packed</p>
+    </div>
+    <div class="map-area">
+      <div class="dotted-line"></div>
+      <div class="map-store">🏪</div>
+      <div class="map-home">🏠</div>
+      <div class="map-rider" id="map-rider" style="left:14%">🛵</div>
+      <svg class="map-grid" style="position:absolute;inset:0;width:100%;height:100%">
+        <line x1="0" y1="33%" x2="100%" y2="33%" stroke="white" stroke-width="0.5" opacity="0.2"/>
+        <line x1="0" y1="66%" x2="100%" y2="66%" stroke="white" stroke-width="0.5" opacity="0.2"/>
+        <line x1="25%" y1="0" x2="25%" y2="100%" stroke="white" stroke-width="0.5" opacity="0.2"/>
+        <line x1="50%" y1="0" x2="50%" y2="100%" stroke="white" stroke-width="0.5" opacity="0.2"/>
+        <line x1="75%" y1="0" x2="75%" y2="100%" stroke="white" stroke-width="0.5" opacity="0.2"/>
+      </svg>
+    </div>
+    <div class="status-steps" id="status-steps"></div>
+    <div class="rider-info">
+      <div class="rider-avatar">🧑</div>
+      <div>
+        <p class="name">Rahul Kumar</p>
+        <p class="sub">★ 4.8 · 2.3 km away · Delivery Partner</p>
+      </div>
+      <button class="call-btn">📞</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ORDERS SCREEN ── -->
+<div class="screen" id="orders-screen">
+  <div class="topnav">
+    <button onclick="gotoHome()" style="background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer">←</button>
+    <div class="logo" style="font-size:18px">My Orders</div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="orders-wrap" id="orders-list"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────
+//  DATABASE
+// ─────────────────────────────────────────
+const DB = {
+  users: [
+    {email:'demo@quickmart.com',password:'Demo1234',name:'Arjun Sharma',phone:'9876543210'}
+  ],
+  products:[
+    {id:1,name:'Milk',emoji:'🥛',weight:'500ml',price:32,category:'dairy',popular:true},
+    {id:2,name:'Brown Bread',emoji:'🍞',weight:'400g',price:42,category:'bakery',popular:true},
+    {id:3,name:'Free Range Eggs',emoji:'🥚',weight:'6 pcs',price:68,category:'dairy',popular:true},
+    {id:4,name:'Basmati Rice',emoji:'🍚',weight:'1kg',price:120,category:'grains',popular:true},
+    {id:5,name:'Butter',emoji:'🧈',weight:'100g',price:58,category:'dairy',popular:false},
+    {id:6,name:'Tomatoes',emoji:'🍅',weight:'500g',price:28,category:'vegetables',popular:true},
+    {id:7,name:'Spinach',emoji:'🥬',weight:'250g',price:22,category:'vegetables',popular:false},
+    {id:8,name:'Banana',emoji:'🍌',weight:'6 pcs',price:48,category:'fruits',popular:true},
+    {id:9,name:'Apple',emoji:'🍎',weight:'4 pcs',price:98,category:'fruits',popular:true},
+    {id:10,name:'Maggi Noodles',emoji:'🍜',weight:'280g',price:56,category:'snacks',popular:true},
+    {id:11,name:'Chips',emoji:'🥔',weight:'160g',price:35,category:'snacks',popular:false},
+    {id:12,name:'Cold Drink',emoji:'🥤',weight:'2L',price:72,category:'beverages',popular:true},
+    {id:13,name:'Mineral Water',emoji:'💧',weight:'1L',price:20,category:'beverages',popular:false},
+    {id:14,name:'Chicken Breast',emoji:'🍗',weight:'500g',price:185,category:'meat',popular:true},
+    {id:15,name:'Paneer',emoji:'🧀',weight:'200g',price:90,category:'dairy',popular:true},
+    {id:16,name:'Dal Toor',emoji:'🫘',weight:'500g',price:88,category:'grains',popular:false},
+    {id:17,name:'Mango',emoji:'🥭',weight:'1kg',price:120,category:'fruits',popular:true},
+    {id:18,name:'Carrot',emoji:'🥕',weight:'500g',price:50,category:'vegetables',popular:true},
+    {id:18,name:'Peas',emoji:'🫛',weight:'250g',price:68,category:'vegetables',popular:false},
+    {id:20,name:'Strawberry',emoji:'🍓',weight:'200g',price:360,category:'fruits',popular:true},
+    {id:21,name:'Chocolate',emoji:'🍫',weight:'40g',price:45,category:'snacks',popular:true},
+    {id:22,name:'Juice',emoji:'🧃',weight:'200ml',price:40,category:'beverages',popular:true},
+    {id:23,name:'Donuts',emoji:'🍩',weight:'250gm',price:250,category:'bakery',popular:true},
+    {id:24,name:'Cake',emoji:'🍰',weight:'500g',price:750,category:'bakery',popular:true},
+
+    
+  ],
+  categories:[
+    {name:'Vegetables',emoji:'🥬',key:'vegetables'},
+    {name:'Fruits',emoji:'🍎',key:'fruits'},
+    {name:'Dairy',emoji:'🥛',key:'dairy'},
+    {name:'Bakery',emoji:'🍞',key:'bakery'},
+    {name:'Snacks',emoji:'🍟',key:'snacks'},
+    {name:'Beverages',emoji:'🥤',key:'beverages'},
+    {name:'Meat',emoji:'🍗',key:'meat'},
+    {name:'Grains',emoji:'🍚',key:'grains'},
+  ],
+  orders:[]
+};
+
+// ─────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────
+let state = {
+  cart:{},
+  user:null,
+  activeScreen:'auth',
+  couponApplied:false,
+  currentOrder:null,
+  trackInterval:null,
+  trackStep:0,
+  riderPos:14,
+};
+
+// ─────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  state.activeScreen = id;
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  if(id==='home') document.getElementById('bnav-home')?.classList.add('active');
+  if(id==='cart-screen') document.getElementById('bnav-cart')?.classList.add('active');
+  if(id==='orders-screen') document.getElementById('bnav-orders')?.classList.add('active');
+}
+function gotoHome(){
+  renderProducts();
+  renderCategories();
+  showScreen('home');
+}
+function gotoCart(){renderCart();showScreen('cart-screen')}
+function gotoCheckout(){renderCheckout();showScreen('checkout')}
+function showOrders(){renderOrders();showScreen('orders-screen')}
+function gotoTracking(order){
+  state.currentOrder=order;
+  renderTracking();
+  showScreen('tracking');
+  startTracking();
+}
+
+// ─────────────────────────────────────────
+//  AUTH
+// ─────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('signup-form').style.display=tab==='signup'?'block':'none';
+}
+function showErr(id,show){
+  const el=document.getElementById(id);
+  if(el) el.style.display=show?'block':'none';
+}
+function demoLogin(){
+  document.getElementById('login-email').value='demo@quickmart.com';
+  document.getElementById('login-pass').value='Demo1234';
+}
+function handleLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  let ok=true;
+  if(!/\S+@\S+\.\S+/.test(email)){showErr('err-login-email',true);ok=false;}else showErr('err-login-email',false);
+  if(pass.length<6){showErr('err-login-pass',true);ok=false;}else showErr('err-login-pass',false);
+  if(!ok) return;
+  const user=DB.users.find(u=>u.email===email&&u.password===pass);
+  const btn=document.getElementById('login-btn');
+  btn.innerHTML='<span class="spinner"></span> Signing in…';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.innerHTML='Sign In';btn.disabled=false;
+    if(user){loginSuccess(user);}
+    else{
+      const anyUser={email,password:pass,name:email.split('@')[0].charAt(0).toUpperCase()+email.split('@')[0].slice(1),phone:''};
+      DB.users.push(anyUser);loginSuccess(anyUser);
+    }
+  },1200);
+}
+function handleSignup(){
+  const name=document.getElementById('su-name').value.trim();
+  const phone=document.getElementById('su-phone').value.trim();
+  const email=document.getElementById('su-email').value.trim();
+  const pass=document.getElementById('su-pass').value;
+  const pass2=document.getElementById('su-pass2').value;
+  const terms=document.getElementById('su-terms').checked;
+  let ok=true;
+  if(!name){showErr('err-su-name',true);ok=false;}else showErr('err-su-name',false);
+  if(!/^\+?[0-9]{10,13}$/.test(phone.replace(/\s/g,''))){showErr('err-su-phone',true);ok=false;}else showErr('err-su-phone',false);
+  if(!/\S+@\S+\.\S+/.test(email)){showErr('err-su-email',true);ok=false;}else showErr('err-su-email',false);
+  if(!/(?=.*[A-Z])(?=.*\d).{8,}/.test(pass)){showErr('err-su-pass',true);ok=false;}else showErr('err-su-pass',false);
+  if(pass!==pass2){showErr('err-su-pass2',true);ok=false;}else showErr('err-su-pass2',false);
+  if(!terms){showErr('err-su-terms',true);ok=false;}else showErr('err-su-terms',false);
+  if(!ok) return;
+  const user={email,password:pass,name,phone};
+  DB.users.push(user);
+  showToast('Account created! Welcome to QuickMart 🎉');
+  setTimeout(()=>loginSuccess(user),800);
+}
+function socialLogin(){showToast('Social login simulated ✓');setTimeout(()=>loginSuccess({name:'Guest User',email:'guest@quickmart.com',phone:''}),800);}
+function loginSuccess(user){
+  state.user=user;
+  const first=user.name.split(' ')[0];
+  document.getElementById('greeting-name').textContent=first;
+  document.getElementById('user-name-chip').textContent=first;
+  document.getElementById('user-avatar').textContent=first[0].toUpperCase();
+  renderProducts();renderCategories();
+  showScreen('home');
+  showToast('Welcome back, '+first+'! 👋');
+}
+function checkStrength(v){
+  let s=0;
+  if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^a-zA-Z0-9]/.test(v))s++;
+  const fill=document.getElementById('strength-fill');
+  const lbl=document.getElementById('strength-label');
+  const pct=[0,25,50,75,100][s];
+  const colors=['','var(--red)','var(--accent2)','var(--yellow)','var(--green)'][s];
+  const labels=['','Weak','Fair','Good','Strong'][s];
+  fill.style.width=pct+'%';fill.style.background=colors;lbl.textContent=labels;lbl.style.color=colors;
+}
+
+// ─────────────────────────────────────────
+//  RENDER HOME
+// ─────────────────────────────────────────
+function renderCategories(){
+  const g=document.getElementById('cats-grid');
+  if(!g)return;
+  g.innerHTML=DB.categories.map(c=>`
+    <div class="cat-card" onclick="filterByCategory('${c.key}')">
+      <div class="icon">${c.emoji}</div>
+      <p>${c.name}</p>
+    </div>`).join('');
+}
+function filterByCategory(cat){
+  const grid=document.getElementById('prods-grid');
+  const prods=DB.products.filter(p=>p.category===cat);
+  if(!grid)return;
+  grid.innerHTML=prods.map(p=>prodCard(p)).join('');
+  showToast(cat.charAt(0).toUpperCase()+cat.slice(1)+' — '+prods.length+' items');
+}
+function renderProducts(filter=null){
+  const grid=document.getElementById('prods-grid');
+  if(!grid)return;
+  const prods=filter?filter:DB.products.filter(p=>p.popular);
+  grid.innerHTML=prods.map(p=>prodCard(p)).join('');
+}
+function prodCard(p){
+  const qty=state.cart[p.id]||0;
+  return `<div class="prod-card">
+    <div class="prod-img">${p.emoji}</div>
+    <div class="prod-info">
+      <p class="name">${p.name}</p>
+      <p class="weight">${p.weight}</p>
+      <div class="prod-price-row">
+        <span class="prod-price">₹${p.price}</span>
+        ${qty===0
+          ?`<button class="add-btn" onclick="addToCart(${p.id})">+</button>`
+          :`<div class="qty-ctrl">
+              <button onclick="removeFromCart(${p.id})">−</button>
+              <span>${qty}</span>
+              <button onclick="addToCart(${p.id})">+</button>
+           </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────
+//  SEARCH
+// ─────────────────────────────────────────
+function handleSearch(v){
+  const box=document.getElementById('search-results');
+  if(!v.trim()){box.classList.remove('show');return;}
+  const results=DB.products.filter(p=>p.name.toLowerCase().includes(v.toLowerCase())).slice(0,5);
+  if(!results.length){box.classList.remove('show');return;}
+  box.innerHTML=results.map(p=>`
+    <div class="search-result-item" onclick="addToCart(${p.id});document.getElementById('search-input').value='';document.getElementById('search-results').classList.remove('show')">
+      <div class="sri-img">${p.emoji}</div>
+      <div class="sri-info">
+        <p>${p.name}</p>
+        <span>${p.weight} · ₹${p.price}</span>
+      </div>
+      <button class="add-btn" style="font-size:14px;width:32px;height:32px">+</button>
+    </div>`).join('');
+  box.classList.add('show');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#search-input')&&!e.target.closest('#search-results'))
+    document.getElementById('search-results')?.classList.remove('show');
+});
+
+// ─────────────────────────────────────────
+//  CART
+// ─────────────────────────────────────────
+function addToCart(id){
+  state.cart[id]=(state.cart[id]||0)+1;
+  updateCartBadge();
+  renderProducts();
+  showToast('Added to cart 🛒');
+}
+function removeFromCart(id){
+  if(state.cart[id]>1)state.cart[id]--;
+  else delete state.cart[id];
+  updateCartBadge();
+  renderProducts();
+  if(state.activeScreen==='cart-screen') renderCart();
+}
+function updateCartBadge(){
+  const total=Object.values(state.cart).reduce((a,b)=>a+b,0);
+  const badge=document.getElementById('cart-badge');
+  if(badge){badge.textContent=total;badge.style.display=total>0?'flex':'none';}
+}
+function cartTotal(){
+  return Object.entries(state.cart).reduce((sum,[id,qty])=>{
+    const p=DB.products.find(x=>x.id==id);
+    return sum+(p?p.price*qty:0);
+  },0);
+}
+function renderCart(){
+  const el=document.getElementById('cart-content');
+  const items=Object.entries(state.cart);
+  if(!items.length){
+    el.innerHTML=`<div class="empty-cart">
+      <div class="big-icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Add some items from the home screen to get started</p>
+      <button class="btn-primary" onclick="gotoHome()">Browse Products</button>
+    </div>`;return;
+  }
+  const sub=cartTotal();
+  const disc=state.couponApplied?Math.round(sub*0.1):0;
+  el.innerHTML=`<div class="cart-wrap">
+    ${items.map(([id,qty])=>{
+      const p=DB.products.find(x=>x.id==id);
+      return `<div class="cart-item">
+        <div class="cart-item-img">${p.emoji}</div>
+        <div class="cart-item-info">
+          <p class="name">${p.name}</p>
+          <p class="weight">${p.weight}</p>
+          <div class="qty-ctrl">
+            <button onclick="removeFromCart(${id});renderCart()">−</button>
+            <span>${qty}</span>
+            <button onclick="addToCart(${id});renderCart()">+</button>
+          </div>
+        </div>
+        <div class="cart-item-price">₹${p.price*qty}</div>
+      </div>`;}).join('')}
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal (${items.length} items)</span><span>₹${sub}</span></div>
+      <div class="summary-row"><span>Delivery fee</span><span style="color:var(--accent)">FREE</span></div>
+      ${disc?`<div class="summary-row"><span>Coupon (FIRST50)</span><span style="color:var(--accent)">-₹${disc}</span></div>`:''}
+      <div class="summary-row total"><span>Total</span><span class="price">₹${sub-disc}</span></div>
+    </div>
+    <div class="coupon-bar">
+      <input type="text" id="coupon-input" placeholder="Enter coupon code">
+      <button onclick="applyCoupon()">Apply</button>
+    </div>
+    <button class="btn-primary checkout-btn" onclick="gotoCheckout()">Proceed to Checkout →</button>
+  </div>`;
+}
+function applyCoupon(){
+  const code=document.getElementById('coupon-input')?.value.trim().toUpperCase();
+  const valid=['FIRST50','VEGGIE20','SNACK3'];
+  if(valid.includes(code)){
+    state.couponApplied=true;renderCart();showToast('Coupon applied! 10% off 🎉');
+  } else showToast('Invalid coupon code');
+}
+
+// ─────────────────────────────────────────
+//  CHECKOUT
+// ─────────────────────────────────────────
+function renderCheckout(){
+  const items=Object.entries(state.cart);
+  const sub=cartTotal();
+  const disc=state.couponApplied?Math.round(sub*0.1):0;
+  const total=sub-disc;
+  document.getElementById('co-sub').textContent='₹'+sub;
+  document.getElementById('co-disc').textContent='-₹'+disc;
+  document.getElementById('co-total').textContent='₹'+total;
+  // document.getElementById('co-pay-total').textContent='₹'+total;
+  document.getElementById('checkout-items-list').innerHTML=items.map(([id,qty])=>{
+    const p=DB.products.find(x=>x.id==id);
+    return `<div class="order-item-row"><span>${p.emoji} ${p.name} ×${qty}</span><span>₹${p.price*qty}</span></div>`;
+  }).join('');
+}
+function selectAddr(el){document.querySelectorAll('.addr-opt').forEach(a=>a.classList.remove('active'));el.classList.add('active');}
+function selectSlot(el){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('active'));el.classList.add('active');}
+function selectPay(el,type){
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('card-fields').classList.toggle('show',type==='card');
+  document.getElementById('upi-field').style.display=type==='upi'?'block':'none';
+}
+function formatCard(inp){
+  let v=inp.value.replace(/\D/g,'').substring(0,16);
+  inp.value=v.replace(/(.{4})/g,'$1 ').trim();
+}
+function formatExpiry(inp){
+  let v=inp.value.replace(/\D/g,'');
+  if(v.length>2) v=v.substring(0,2)+' / '+v.substring(2,4);
+  inp.value=v;
+}
+function placeOrder(){
+  const btn=document.querySelector('.place-order-btn');
+  btn.innerHTML='<span class="spinner"></span> Processing payment…';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.innerHTML='Place Order';btn.disabled=false;
+    const order={
+      id:'#QM'+String(Date.now()).slice(-6),
+      items:Object.entries(state.cart).map(([id,qty])=>{
+        const p=DB.products.find(x=>x.id==id);
+        return{...p,qty};
+      }),
+      total:cartTotal()-(state.couponApplied?Math.round(cartTotal()*0.1):0),
+      time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+      status:'active',
+      date:new Date().toLocaleDateString('en-IN')
+    };
+    DB.orders.unshift(order);
+    state.cart={};state.couponApplied=false;
+    updateCartBadge();
+    showToast('Order placed! 🎉 Tracking live now');
+    setTimeout(()=>gotoTracking(order),500);
+  },2000);
+}
+
+// ─────────────────────────────────────────
+//  TRACKING
+// ─────────────────────────────────────────
+const STEPS=[
+  {label:'Order Placed',sub:'Your order has been confirmed',emoji:'✅'},
+  {label:'Being Packed',sub:'Items being picked from shelf',emoji:'📦'},
+  {label:'Out for Delivery',sub:'Rider has picked up your order',emoji:'🛵'},
+  {label:'Delivered',sub:'Order delivered successfully',emoji:'🏠'},
+];
+function renderTracking(){
+  const o=state.currentOrder;
+  document.getElementById('track-oid').textContent=o.id;
+  document.getElementById('track-time').textContent=o.time;
+}
+function startTracking(){
+  if(state.trackInterval)clearInterval(state.trackInterval);
+  state.trackStep=0;state.riderPos=14;
+  renderTrackSteps();
+  updateEta();
+  state.trackInterval=setInterval(()=>{
+    if(state.trackStep<3){
+      state.trackStep++;
+      renderTrackSteps();updateEta();
+      if(state.trackStep===2){animateRider();}
+      if(state.trackStep===3){
+        clearInterval(state.trackInterval);
+        if(state.currentOrder) state.currentOrder.status='delivered';
+        DB.orders.forEach(o=>{if(o.id===state.currentOrder?.id)o.status='delivered';});
+        showToast('Order delivered! Enjoy your items 🎉');
+      }
+    }
+  },4000);
+}
+function renderTrackSteps(){
+  const el=document.getElementById('status-steps');
+  el.innerHTML=STEPS.map((s,i)=>{
+    const done=i<state.trackStep;
+    const active=i===state.trackStep;
+    return `<div class="step">
+      <div class="step-dot ${done?'done':active?'active':''}">${done?'✓':s.emoji}</div>
+      <div class="step-info">
+        <p style="color:${done?'var(--accent)':active?'var(--text)':'var(--text3)'}">${s.label}</p>
+        <span>${s.sub}</span>
+      </div>
+    </div>`;}).join('');
+}
+function updateEta(){
+  const mins=[12,8,4,0][state.trackStep];
+  const descs=['Your order is being packed','Rider heading your way soon','On the way to you 🛵','Delivered! ✅'][state.trackStep];
+  document.getElementById('eta-mins').textContent=mins;
+  document.getElementById('eta-desc').textContent=descs;
+}
+function animateRider(){
+  const rider=document.getElementById('map-rider');
+  if(!rider)return;
+  let pos=14;
+  const iv=setInterval(()=>{
+    pos+=2;rider.style.left=pos+'%';
+    if(pos>=78)clearInterval(iv);
+  },100);
+}
+
+// ─────────────────────────────────────────
+//  ORDERS
+// ─────────────────────────────────────────
+function renderOrders(){
+  const el=document.getElementById('orders-list');
+  if(!DB.orders.length){
+    el.innerHTML=`<div class="empty-cart">
+      <div class="big-icon">📦</div>
+      <h3>No orders yet</h3>
+      <p>Your past orders will appear here</p>
+      <button class="btn-primary" onclick="gotoHome()">Start Shopping</button>
+    </div>`;return;
+  }
+  el.innerHTML=DB.orders.map(o=>`
+    <div class="order-card">
+      <div class="order-card-top">
+        <span class="oid">${o.id}</span>
+        <span class="status-pill ${o.status}">${o.status==='active'?'🚴 On the way':o.status==='delivered'?'✅ Delivered':'❌ Cancelled'}</span>
+      </div>
+      <div class="order-items-list">
+        ${o.items.slice(0,4).map(i=>`<span class="order-item-chip">${i.emoji} ${i.name}</span>`).join('')}
+        ${o.items.length>4?`<span class="order-item-chip">+${o.items.length-4} more</span>`:''}
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${o.date} · ${o.time}</div>
+      <div class="order-card-bottom">
+        <span class="total">₹${o.total}</span>
+        <div style="display:flex;gap:10px;align-items:center">
+          ${o.status==='active'?`<span class="track-link" onclick="gotoTracking(DB.orders.find(x=>x.id==='${o.id}'))">Track Order →</span>`:''}
+          <button class="reorder-btn" onclick="reorder('${o.id}')">Reorder</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function reorder(id){
+  const order=DB.orders.find(o=>o.id===id);
+  if(order){
+    order.items.forEach(item=>state.cart[item.id]=(state.cart[item.id]||0)+item.qty);
+    updateCartBadge();showToast('Items added to cart 🛒');gotoCart();
+  }
+}
+
+// ─────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────
+let toastTimeout;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout=setTimeout(()=>t.classList.remove('show'),2400);
+}
+</script>
+</body>
+</html>
